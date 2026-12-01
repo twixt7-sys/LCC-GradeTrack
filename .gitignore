@@ -54,3 +54,8 @@ app.*.map.json
 
 # Rendered screenshots (regenerate with: flutter test test_screenshots --update-goldens)
 /test_screenshots/out/
+
+# Demo video: large ProRes renders (regenerate with tool/video/gen_motion.py)
+/demo-video/assets/video/prores/
+__pycache__/
+*.pyc
