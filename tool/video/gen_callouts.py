@@ -67,7 +67,8 @@ def render_callout(box, label: str, color: str, theme: L.Theme, aspect: float = 
     ch = 28 + 40 * len(lines)
     cw = tw + 52
     ymid = (y0 + y1) / 2
-    cy = min(max(ymid, 480 + ch / 2), 960 - ch / 2)
+    # keep chips between the title block (above y 480) and the caption area (below y 880)
+    cy = min(max(ymid, 480 + ch / 2), 880 - ch / 2)
     cx0, cy0 = L.RIGHT_X, cy - ch / 2
 
     # leader: box right edge -> out past the bezel -> chip

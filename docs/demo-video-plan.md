@@ -1,6 +1,6 @@
 # LCC GradeTrack: demo video plan
 
-Target: 4 minutes 10 seconds, 1920×1080, 30 fps, English narration with burned-in captions and a separate SRT. Audience: IT 126 class, instructor and anyone judging the project. Allowed range is 3 to 5 minutes; this leaves room to trim or add one scene.
+Target: 4 minutes 18 seconds, 1920×1080, 30 fps, English narration with burned-in captions and a separate SRT. Audience: IT 126 class, instructor and anyone judging the project. Allowed range is 3 to 5 minutes; this leaves room to trim or add one scene.
 
 This plan is self-contained so a new session can build from it. The app is merged to `main` of `twixt7-sys/LCC-GradeTrack` (PR #1) and was verified from rendered screenshots and tests. The `README.md` has the grade formulas and screenshots.
 
@@ -44,7 +44,7 @@ The video should look like the app. The app uses flat color, hairlines instead o
 
 ## 3. Storyboard and narration
 
-The script is 433 words. At a speaking pace of about 140 words per minute that is 3.1 minutes of speech in a 4:12 video, so about a quarter of the time is silence while the screen does the work. Scenes 4 to 9 are deliberately sparse so each action can finish before the next sentence. Read every line aloud with a timer before recording and trim any scene that runs long. Numbers are written the way they are spoken.
+The script is 433 words. At a speaking pace of about 140 words per minute that is 3.1 minutes of speech in a 4:18 video, so about a quarter of the time is silence while the screen does the work. Scenes 4 to 9 are deliberately sparse so each action can finish before the next sentence. Read every line aloud with a timer before recording and trim any scene that runs long. Numbers are written the way they are spoken.
 
 | # | Time | Scene | Picture | Words |
 |---|---|---|---|---|
@@ -55,13 +55,13 @@ The script is 433 words. At a speaking pace of about 140 words per minute that i
 | 5 | 1:52 to 2:32 | The math, visible | Light theme. Breakdown table with callouts, formula strip, scale grid highlighting 2.00. Home: GWA 1.73 on the ruler. Overlay types `Σ(units × grade) ÷ Σ units = 24.25 ÷ 14`. | 69 |
 | 6 | 2:32 to 3:12 | Plan ahead | Light theme. Planner shows the midterm. Target chips, pick 1.75, card says `Score at least 87.98%`. Calculator: change one grade, GWA moves. | 65 |
 | 7 | 3:12 to 3:32 | Progress | Dark. GWA per term line draws 2.10, 1.92, 1.73. Subject bars with the passing tick. Distribution. | 35 |
-| 8 | 3:32 to 3:58 | Private and portable | PIN lock screen and unlock. Airplane mode toggled on in the shade, app still works. Backup and export screen, PDF report preview. | 42 |
-| 9 | 3:58 to 4:12 | Close | End card: crest, wordmark, tagline, `Flutter · Dart · SQLite`, `IT 126 Mobile Development`, names, repository URL. | 19 |
+| 8 | 3:32 to 4:04 | Private and portable | About screen with the privacy note, PIN lock screen and unlock, Backup and export screen. For a real recording, also toggle airplane mode on in the shade to show the app still works. | 42 |
+| 9 | 4:04 to 4:18 | Close | End card: crest, wordmark, tagline, `Flutter · Dart · SQLite`, `IT 126 Mobile Development`, names, repository URL. | 19 |
 
 ### Narration script
 
 Scene 1
-> It's the week before midterms. You know your quiz scores. You know what each exam is worth. But what's your grade right now? And what do you need on the next exam? Most of us work it out on a calculator, and hope it's right.
+> It's the week before midterms. You know your quiz scores. You know what each exam is worth. Most of us work it out on a calculator, and hope it's right. But what's your grade right now? And what do you need on the next exam?
 
 Scene 2
 > This is LCC GradeTrack, a grade tracker for Legacy College of Compostela students. Record your scores, and it works out your weighted grades and your GWA. Everything stays on your phone.
@@ -90,6 +90,8 @@ Scene 9
 Writing rules used: short sentences, contractions, no adjectives that sell ("seamless", "powerful"), every claim matches something on screen at that moment.
 
 ## 4. Capturing the screen
+
+A first draft already exists, built from frames rendered by the app's own tests (section 4.3, second option), with the narration as captions and no voice. See `demo-video/README.md`, "Draft video". It uses the same storyboard, so a real phone recording and your own voice can replace it scene by scene.
 
 ### 4.1 Prepare the phone
 

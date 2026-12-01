@@ -8,6 +8,24 @@ Previews of finished scenes are in [`previews/`](previews/).
 
 ![Scene 5 preview](previews/scene05_math.jpg)
 
+## Draft video
+
+A complete draft (4:18, 1080p, captions instead of a voiceover, soft tick sounds) is built from these graphics and from frames rendered by the app's own tests. It is not committed (about 21 MB); rebuild it with:
+
+```bash
+flutter test test_screenshots/render_demo_footage_test.dart
+```
+
+```bash
+python3 tool/video/build_demo.py
+```
+
+The first command plays the app through scenes 2 to 8 and saves every frame to `build/demo_frames/` (set `DEMO_FRAMES` to use another folder), plus a manifest per scene with taps and overlay timings. It takes about 4 minutes. The second composites frames, graphics, tap rings, callouts, count-ups, captions and sweeps, mixes the tick sounds, and writes `build/lcc-gradetrack-demo-draft.mp4`. `--only 3,5` renders just those scenes; `--srt file.srt` writes the captions as subtitles (`captions_draft.srt` is one).
+
+To change timing, edit `CAPTION_STARTS` in `build_demo.py` (caption start times per scene). Run `build_demo.py --timeline` to see when each tap and callout happens. The `pace` value of each scene in the footage test stretches that scene's actions to fill its time.
+
+Test-rendered frames are clean and repeatable, but they are not a real device. To use a real phone recording for a scene, scale and crop it as described below and swap it in at that scene in your editor.
+
 ## Layout
 
 | Item | Pixels |
