@@ -36,9 +36,9 @@ The video should look like the app. The app uses flat color, hairlines instead o
 
 ### Transition set (use only these)
 
-1. **Ruler sweep:** a full-height 2 px line with tick marks, like the app's grade ruler, wipes left to right and reveals the next scene. Used between all main scenes. A tick sound plays at each tick mark.
+1. **Ruler sweep:** a page-colored panel covers the outgoing scene from the left, then leaves to the right. Its edge is a ruler line with tick marks, like the app's grade ruler, and a mono reading counts 1.00 to 5.00 as it moves. Each leg is 15 frames (0.5 s); cut scenes at the fully covered frame. The panel takes the incoming scene's page color, so the cut is invisible. A tick sound plays as the reading passes each half step.
 2. **Persistent device:** the phone stays put while its content crossfades. Used inside a scene.
-3. **Match cut on a number:** the same figure appears in the intro graphic and then in the app (87.20 on the tape, then 87.20% in the app).
+3. **Match cut on a number:** in scene 5 the large count-up figure (87.20%) lands at the same moment as the app's breakdown total, so the graphic hands over to the real screen.
 4. **Loupe:** scale the recording up 2× around one element with a hairline mask, hold, scale back.
 5. **Theme flip:** scenes 5 and 6 are in the light theme, the rest dark. The ruler sweep covers the change.
 
@@ -169,13 +169,14 @@ ffmpeg -i voice.wav -af loudnorm=I=-16:TP=-1.5:LRA=11 voice_norm.wav
 
 ### 7.2 Graphics to prepare
 
-I can generate these in this repo with a small script (Pillow plus `ffmpeg`, using the bundled fonts), so they match the app exactly:
+Generated and committed in `demo-video/` (see `demo-video/README.md` for the layout numbers, layer order and how to use each file). They are made by scripts in `tool/video/` with Pillow, numpy and `ffmpeg`, using the bundled fonts, so they match the app:
 
-- Ruled backgrounds in paper and ink.
-- Title card, scene counters (`01 / PROBLEM` to `09 / CLOSE`), callout frames and labels.
-- The ledger tape animation for scene 1.
-- The ruler sweep as a transparent video (WebM or ProRes 4444) plus the tick sound track.
-- End card with the logo from `assets/brand/lcc_logo.png`.
+- Ruled backgrounds in paper and ink, and the phone bezel with a screen matte.
+- Title card, end card, thumbnail, scene counters (`01 / PROBLEM` to `09 / CLOSE`) and right-column titles.
+- 18 callouts per theme, with boxes measured from the real app layout. A script renders new ones for your own recording.
+- The ledger tape animation for scene 1 (20 s, with the typing and struck-out hand calculations).
+- The ruler sweep as PNG sequences, WebM and ProRes 4444, with its tick sound track.
+- Count-ups for 87.20%, 2.00, 1.73 and 87.98%, with tick sounds.
 
 ### 7.3 Captions
 
