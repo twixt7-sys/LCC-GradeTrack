@@ -1,0 +1,187 @@
+1
+00:00:00,600 --> 00:00:01,850
+It's the week before midterms.
+
+2
+00:00:02,000 --> 00:00:04,450
+You know your quiz scores.
+
+3
+00:00:04,600 --> 00:00:09,250
+You know what each exam is worth.
+
+4
+00:00:09,400 --> 00:00:14,050
+Most of us work it out on a calculator, and hope it's right.
+
+5
+00:00:14,200 --> 00:00:16,250
+But what's your grade right now?
+
+6
+00:00:16,400 --> 00:00:19,250
+And what do you need on the next exam?
+
+7
+00:00:20,800 --> 00:00:25,850
+This is LCC GradeTrack, a grade tracker for Legacy College of Compostela students.
+
+8
+00:00:26,000 --> 00:00:29,850
+Record your scores, and it works out your weighted grades and your GWA.
+
+9
+00:00:30,000 --> 00:00:33,250
+Everything stays on your phone.
+
+10
+00:00:34,500 --> 00:00:35,850
+Setup takes a minute.
+
+11
+00:00:36,000 --> 00:00:45,250
+Enter your name, pick the semester, and review the grade scale: 88 and up is 1.75, 85 is 2.00.
+
+12
+00:00:45,400 --> 00:00:46,250
+You can change it in Settings.
+
+13
+00:00:46,400 --> 00:00:52,550
+A PIN is optional.
+
+14
+00:00:52,700 --> 00:00:56,650
+Now add a subject: IT 126, Mobile Development, three units.
+
+15
+00:00:56,800 --> 00:01:03,450
+The weights must total 100%, or the app won't save.
+
+16
+00:01:03,600 --> 00:01:13,250
+Quizzes 20, assignments 15, activities 25, exams 40.
+
+17
+00:01:15,500 --> 00:01:18,550
+Now record a score.
+
+18
+00:01:18,700 --> 00:01:23,050
+Quiz 3, 18 out of 20.
+
+19
+00:01:23,200 --> 00:01:27,550
+If you type a score higher than the total, the app stops you and says why.
+
+20
+00:01:27,700 --> 00:01:33,250
+The percent is computed as you type: 90.
+
+21
+00:01:33,400 --> 00:01:41,350
+Save it, and it lands on the timeline, grouped by date.
+
+22
+00:01:41,500 --> 00:01:51,250
+Open the subject to see every score by component, with each component's average.
+
+23
+00:01:54,200 --> 00:02:01,350
+Open the breakdown.
+
+24
+00:02:01,500 --> 00:02:04,650
+Quizzes average 85% and count for 20%, so that's 17 points.
+
+25
+00:02:04,800 --> 00:02:11,850
+Add all four components: 87.2%.
+
+26
+00:02:12,000 --> 00:02:17,250
+On the scale, that's 2.00.
+
+27
+00:02:17,400 --> 00:02:21,950
+Back on Home, your GWA multiplies each grade by its units and divides by the total units.
+
+28
+00:02:22,100 --> 00:02:25,850
+24.25 over 14 is 1.73.
+
+29
+00:02:26,000 --> 00:02:31,250
+The marker on the ruler shows where you stand.
+
+30
+00:02:32,800 --> 00:02:34,250
+Now the useful part.
+
+31
+00:02:34,400 --> 00:02:38,050
+The midterm is coming up, worth 40% of this subject.
+
+32
+00:02:38,200 --> 00:02:43,850
+Add it to the Planner before it happens.
+
+33
+00:02:44,000 --> 00:02:48,350
+Pick a target, say 1.75.
+
+34
+00:02:48,500 --> 00:02:58,250
+The app works backwards: score at least 87.98% on the remaining work.
+
+35
+00:02:58,400 --> 00:03:06,850
+Want to experiment? The calculator lets you change any grade and watch the GWA move.
+
+36
+00:03:07,000 --> 00:03:11,250
+Nothing is saved.
+
+37
+00:03:14,200 --> 00:03:18,850
+Progress shows your GWA by term: 2.10, 1.92, now 1.73.
+
+38
+00:03:19,000 --> 00:03:22,450
+Lower is better, and the chart says so.
+
+39
+00:03:22,600 --> 00:03:31,250
+Below that, every subject against the passing line.
+
+40
+00:03:34,600 --> 00:03:37,250
+GradeTrack works without internet.
+
+41
+00:03:37,400 --> 00:03:42,850
+There's no account, no tracking, and the app has no network permission.
+
+42
+00:03:43,000 --> 00:03:51,850
+Lock it with a PIN or fingerprint.
+
+43
+00:03:52,000 --> 00:03:56,650
+Export a backup file, a PDF grade report, or a spreadsheet.
+
+44
+00:03:56,800 --> 00:04:03,250
+If you change phones, restore from the backup.
+
+45
+00:04:04,800 --> 00:04:06,850
+LCC GradeTrack.
+
+46
+00:04:07,000 --> 00:04:10,850
+Built with Flutter and SQLite for IT 126, Mobile Development.
+
+47
+00:04:11,000 --> 00:04:17,250
+Know your standing before grades come out.
