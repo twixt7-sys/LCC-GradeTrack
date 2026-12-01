@@ -151,6 +151,7 @@ ffmpeg -i voice.wav -af loudnorm=I=-16:TP=-1.5:LRA=11 voice_norm.wav
 
 ### 5.4 If you use text-to-speech instead
 
+- The first full cut uses Kokoro-82M (free, Apache-2.0, runs offline on a CPU); see `demo-video/README.md`, "Voiceover". The model files come from GitHub releases, so no account or API key is needed.
 - Clipchamp has built-in natural voices on Windows 11. Pick one calm, neutral voice and use it for the whole video.
 - Generate one clip per paragraph so you control the pauses, then apply the same cleanup and loudness steps.
 - Spell numbers out as in the script. Listen for wrong stress on "GWA" ("G-W-A") and "Compostela", and respell if needed.

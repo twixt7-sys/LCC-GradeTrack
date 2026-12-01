@@ -10,7 +10,7 @@ Previews of finished scenes are in [`previews/`](previews/).
 
 ## Draft video
 
-A complete draft (4:18, 1080p, captions instead of a voiceover, soft tick sounds) is built from these graphics and from frames rendered by the app's own tests. It is not committed (about 21 MB); rebuild it with:
+A complete draft (4:18, 1080p, a synthetic voiceover with burned-in captions, soft tick sounds) is built from these graphics and from frames rendered by the app's own tests. It is not committed (about 21 MB); rebuild it with:
 
 ```bash
 flutter test test_screenshots/render_demo_footage_test.dart
@@ -21,6 +21,26 @@ python3 tool/video/build_demo.py
 ```
 
 The first command plays the app through scenes 2 to 8 and saves every frame to `build/demo_frames/` (set `DEMO_FRAMES` to use another folder), plus a manifest per scene with taps and overlay timings. It takes about 4 minutes. The second composites frames, graphics, tap rings, callouts, count-ups, captions and sweeps, mixes the tick sounds, and writes `build/lcc-gradetrack-demo-draft.mp4`. `--only 3,5` renders just those scenes; `--srt file.srt` writes the captions as subtitles (`captions_draft.srt` is one).
+
+### Voiceover
+
+The narrated version uses Kokoro-82M, a free open-source voice (Apache-2.0 license) that runs offline on a CPU. Download the model files once (about 350 MB, not in git) from the [kokoro-onnx release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0): `kokoro-v1.0.onnx` and `voices-v1.0.bin`.
+
+```bash
+pip install kokoro-onnx soundfile pillow numpy
+```
+
+```bash
+python3 tool/video/gen_voice.py --model kokoro-v1.0.onnx --voices voices-v1.0.bin --out build/voice
+```
+
+```bash
+python3 tool/video/build_demo.py --voice build/voice
+```
+
+`gen_voice.py` speaks each sentence of the script (numbers and letters are spelled out in `SPOKEN`), places it near its planned moment without overlapping the previous sentence, and speeds a scene up slightly (at most 20%) rather than cutting it off. `build_demo.py --voice` mixes it at -16 LUFS with the ticks turned down underneath, and times the burned-in captions and the `.srt` to the voice. The default voice is `af_heart`; try others with `--voice` (for example `af_bella`, `am_michael`, `bf_emma`, `bm_george`) and `--speed`.
+
+This is a synthetic voice, so say so in the video description. To use your own voice instead, record it per `docs/demo-video-plan.md` section 5 and replace the voice track in your editor.
 
 To change timing, edit `CAPTION_STARTS` in `build_demo.py` (caption start times per scene). Run `build_demo.py --timeline` to see when each tap and callout happens. The `pace` value of each scene in the footage test stretches that scene's actions to fill its time.
 

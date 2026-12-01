@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Assemble the draft demo video from test-rendered app frames and the graphics.
 
-    DEMO_FRAMES=/path/to/frames python3 tool/video/build_demo.py [--out demo.mp4] [--only 3,5]
+    DEMO_FRAMES=/path/to/frames python3 tool/video/build_demo.py [--out demo.mp4]
+        [--voice build/voice] [--only 3,5] [--srt captions.srt]
 
 Frames and manifests come from test_screenshots/render_demo_footage_test.dart.
-The draft has no voiceover: the narration from docs/demo-video-plan.md is burned
-in as captions and timed by sentence length. Replace the timings when you have a
-recording. Needs Pillow, numpy and ffmpeg.
+Without --voice the narration from docs/demo-video-plan.md is burned in as
+captions timed by sentence length. With --voice (a folder from gen_voice.py) the
+voice is mixed in at -16 LUFS and the captions follow it. Needs Pillow, numpy
+and ffmpeg.
 """
 import argparse
 import json
@@ -134,6 +136,17 @@ def caption_windows(n: int, seconds: float, lead=0.8, tail=1.2):
     return out
 
 
+def voice_windows(rows, seconds):
+    """Caption windows that follow the recorded or synthesized voice."""
+    out = []
+    for k, r in enumerate(rows):
+        end = r['end'] + 0.3
+        if k + 1 < len(rows):
+            end = min(end, rows[k + 1]['start'] - 0.05)
+        out.append((max(0.0, r['start'] - 0.05), min(end, seconds - 0.2), r['caption']))
+    return out
+
+
 def wrap(draw, text, f, width):
     lines, cur = [], ''
     for w in text.split():
@@ -178,7 +191,7 @@ def caption_layer(text: str, theme: L.Theme, centered: bool) -> Image.Image:
 
 
 class Scene:
-    def __init__(self, n, theme, seconds, kind, src):
+    def __init__(self, n, theme, seconds, kind, src, voice_rows=None):
         self.n, self.theme_name, self.seconds, self.kind, self.src = n, theme, seconds, kind, src
         self.t = L.THEMES[theme]
         self.frames = round(seconds * L.FPS)
@@ -186,7 +199,7 @@ class Scene:
         if src:
             with open(os.path.join(FRAMES, src, 'manifest.json')) as fh:
                 self.manifest = json.load(fh)
-        self.captions = caption_windows(n, seconds)
+        self.captions = voice_windows(voice_rows, seconds) if voice_rows else caption_windows(n, seconds)
         self.caption_cache = {}
         self.static_phone = None
 
@@ -302,8 +315,8 @@ class Scene:
         return img
 
 
-def encode(scene_args, out_path):
-    sc = Scene(*scene_args)
+def encode(scene_args, out_path, voice_rows=None):
+    sc = Scene(*scene_args, voice_rows)
     enc = subprocess.Popen(
         ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
          '-s', f'{L.W}x{L.H}', '-r', str(L.FPS), '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
@@ -333,7 +346,42 @@ def read_wav(name):
     return data.reshape(-1, 2)
 
 
-def mix_audio(scenes, path):
+def read_pcm(path):
+    with wave.open(path, 'rb') as w:
+        assert w.getnchannels() == 1 and w.getsampwidth() == 2, path
+        return w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), dtype='<i2').astype(np.float32) / 32768
+
+
+def voice_track(scenes, voice, tmp):
+    """Place every sentence on one timeline, clean it, level it to -16 LUFS, 48 kHz stereo."""
+    vrate = 24000
+    total = sum(s[2] for s in scenes) + 1.0
+    buf = np.zeros(int(total * vrate), dtype=np.float32)
+    start = 0.0
+    for n, _theme, secs, _kind, _src in scenes:
+        sc = voice['scenes'].get(str(n))
+        if sc:
+            for row in sc['sentences']:
+                rate, clip = read_pcm(os.path.join(voice['dir'], row['file']))
+                assert rate == vrate, 'unexpected voice sample rate'
+                i = int((start + row['start']) * vrate)
+                buf[i:i + len(clip)] += clip[: len(buf) - i]
+        start += secs
+    raw = os.path.join(tmp, 'voice_raw.wav')
+    with wave.open(raw, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(vrate)
+        w.writeframes((np.clip(buf, -1, 1) * 32767).astype('<i2').tobytes())
+    out = os.path.join(tmp, 'voice_48k.wav')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-af',
+                    'highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000', '-ac', '2', out], check=True)
+    with wave.open(out, 'rb') as w:
+        data = np.frombuffer(w.readframes(w.getnframes()), dtype='<i2').astype(np.float32) / 32768
+    return data.reshape(-1, 2)
+
+
+def mix_audio(scenes, path, voice=None, tmp=None):
     rate = 48000
     total = sum(s[2] for s in scenes) + 1.0
     buf = np.zeros((int(total * rate), 2), dtype=np.float32)
@@ -356,6 +404,12 @@ def mix_audio(scenes, path):
         if n in SWEEP_INTO:
             place(start - SWEEP_LEG / L.FPS, 'sweep_ticks.wav', 0.9)
         start += secs
+    if voice:
+        # Ticks sit well under the voice.
+        buf *= 0.4
+        vo = voice_track(scenes, voice, tmp)
+        n = min(len(buf), len(vo))
+        buf[:n] += vo[:n]
     buf = np.clip(buf, -1, 1)
     pcm = (buf * 32767).astype('<i2')
     with wave.open(path, 'wb') as w:
@@ -370,11 +424,12 @@ def srt_time(t: float) -> str:
     return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}'
 
 
-def write_srt(path: str):
+def write_srt(path: str, voice=None):
     """Captions as SRT, using the same timings as the burned-in captions."""
     start, n, lines = 0.0, 0, []
     for num, _theme, secs, _kind, _src in SCENES:
-        for a, b, text in caption_windows(num, secs):
+        rows = voice['scenes'].get(str(num), {}).get('sentences') if voice else None
+        for a, b, text in (voice_windows(rows, secs) if rows else caption_windows(num, secs)):
             n += 1
             lines += [str(n), f'{srt_time(start + a)} --> {srt_time(start + b)}', text, '']
         start += secs
@@ -389,9 +444,15 @@ def main():
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--timeline', action='store_true', help='print taps and overlays per scene and exit')
     ap.add_argument('--srt', help='write the captions as an SRT file and exit')
+    ap.add_argument('--voice', help='folder from gen_voice.py (voice.json and the sentence WAVs)')
     args = ap.parse_args()
+    voice = None
+    if args.voice:
+        with open(os.path.join(args.voice, 'voice.json'), encoding='utf-8') as fh:
+            voice = json.load(fh)
+        voice['dir'] = args.voice
     if args.srt:
-        write_srt(args.srt)
+        write_srt(args.srt, voice)
         print('captions ->', args.srt)
         return
     if args.timeline:
@@ -409,7 +470,9 @@ def main():
     os.makedirs(tmp, exist_ok=True)
     only = {int(x) for x in args.only.split(',')} if args.only else None
     todo = [s for s in SCENES if not only or s[0] in only]
-    jobs = [(s, os.path.join(tmp, f'scene_{s[0]:02d}.mp4')) for s in todo]
+    jobs = [(s, os.path.join(tmp, f'scene_{s[0]:02d}.mp4'),
+             voice['scenes'][str(s[0])]['sentences'] if voice and str(s[0]) in voice['scenes'] else None)
+            for s in todo]
     with mp.Pool(args.jobs) as pool:
         for n in pool.starmap(encode, jobs):
             print('scene', n, 'done', flush=True)
@@ -417,13 +480,13 @@ def main():
         return
     lst = os.path.join(tmp, 'list.txt')
     with open(lst, 'w') as fh:
-        for _s, p in jobs:
+        for _s, p, _v in jobs:
             fh.write(f"file '{p}'\n")
     silent = os.path.join(tmp, 'silent.mp4')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', silent],
                    check=True)
     wav = os.path.join(tmp, 'ticks.wav')
-    mix_audio(SCENES, wav)
+    mix_audio(SCENES, wav, voice, tmp)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', wav, '-c:v', 'copy',
                     '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', args.out], check=True)
     print('video ->', args.out)
